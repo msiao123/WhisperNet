@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhisperNet - Search</title>
+  <style>
+    /* --- Root Color Palette (from login page) --- */
+    :root {
+      --bg-gradient-start: #f5e6ff;
+      --bg-gradient-end: #e6d9f5;
+      --primary-color: #9370db;
+      --secondary-color: #b19cd9;
+      --text-color: #7b68a8;
+      --surface-color: #ffffff;
+      --border-color: #e6d9f5;
+      --body-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* --- Base Setup --- */
+    body {
+      margin: 0;
+      font-family: var(--body-font);
+      background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+      color: var(--text-color);
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* --- Main Page Layout (3-Column Grid) --- */
+    .page-container {
+      display: grid;
+      grid-template-columns: 0.8fr 1.5fr 1fr; /* Left, Middle, Right */
+      gap: 20px;
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    /* --- Shared Styles --- */
+    .card {
+      background: var(--surface-color);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(147, 112, 219, 0.1);
+      padding: 20px;
+    }
+
+    /* --- 1. Left Sidebar (Navigation) --- */
+    .sidebar-nav {
+      position: sticky;
+      top: 20px;
+    }
+
+    .nav-logo {
+      font-size: 32px;
+      color: var(--primary-color);
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .nav-logo .logo-icon {
+        font-size: 28px;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-links li a {
+      display: block;
+      padding: 15px 20px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 99px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links li a.active {
+      color: var(--primary-color);
+      background: var(--bg-gradient-start);
+    }
+
+    .nav-links li a:hover:not(.active) {
+      background: #f9f6ff;
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    /* --- 2. Main Feed (Center) --- */
+    .main-feed .feed-header {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-color);
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    /* --- Search Bar --- */
+    .search-box {
+      width: 100%;
+      position: relative;
+      margin-top: 15px;
+    }
+    
+    .search-box input {
+      width: 100%;
+      border: 2px solid var(--border-color);
+      border-radius: 99px; /* Pill shape */
+      padding: 14px 20px 14px 50px; /* Padding for icon */
+      font-size: 16px;
+      font-family: var(--body-font);
+      box-sizing: border-box; /* Important */
+    }
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px var(--bg-gradient-start);
+    }
+    
+    .search-box .search-icon {
+        position: absolute;
+        top: 50%;
+        left: 18px;
+        transform: translateY(-50%);
+        font-size: 20px;
+        color: var(--text-color);
+    }
+    
+    /* --- Search Tabs --- */
+    .search-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+        margin-top: 20px;
+    }
+    .search-tabs a {
+        flex: 1;
+        text-align: center;
+        padding: 15px 10px;
+        font-weight: 600;
+        font-size: 16px;
+        color: var(--text-color);
+        text-decoration: none;
+        position: relative;
+    }
+    .search-tabs a:hover {
+        background-color: #fdfcff;
+        text-decoration: none;
+    }
+    .search-tabs a.active {
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--primary-color);
+    }
+    
+    
+    /* --- Feed Post/Result Styling --- */
+    .search-results {
+        border-top: 8px solid var(--border-color);
+    }
+    
+    .whisper-post {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        transition: background 0.2s ease;
+    }
+    .whisper-post:hover {
+        background: #fdfcff;
+    }
+    
+    .post-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .post-avatar {
+        font-size: 24px;
+        margin-right: 12px;
+        background: var(--border-color);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .post-user {
+        font-weight: 700;
+        color: #333;
+    }
+    
+    .post-time {
+        font-size: 14px;
+        color: var(--text-color);
+        margin-left: 5px;
+    }
+    
+    .post-content {
+        font-size: 16px;
+        line-height: 1.5;
+        color: #444;
+    }
+    
+    /* Highlight search term */
+    .post-content .highlight {
+        background-color: #f5e6ff;
+        color: #7b5cb8;
+        font-weight: 600;
+        border-radius: 3px;
+    }
+    
+    /* User Result Card */
+    .user-result-card {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        transition: background 0.2s ease;
+    }
+    .user-result-card:hover {
+        background: #fdfcff;
+    }
+    .user-result-card .post-avatar {
+        margin-right: 15px;
+    }
+    .user-result-card .user-info {
+        flex: 1;
+    }
+    .user-result-card .user-info .post-user {
+        font-size: 18px;
+    }
+    .user-result-card .user-bio {
+        font-size: 15px;
+        color: #555;
+        margin-top: 4px;
+    }
+
+
+    /* --- 3. Right Sidebar (Aside) --- */
+    .sidebar-aside {
+      position: sticky;
+      top: 20px;
+    }
+    .aside-box h3 {
+        font-size: 18px;
+        color: var(--primary-color);
+        margin-top: 0;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+    }
+    .aside-box p {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 992px) {
+      .page-container {
+        grid-template-columns: 1fr 2fr; /* Hide right sidebar */
+      }
+      .sidebar-aside {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .page-container {
+        grid-template-columns: 1fr; /* Stack all */
+        margin-top: 0;
+        gap: 0;
+        padding: 0;
+      }
+      .sidebar-nav {
+        position: static;
+        top: 0;
+        border-radius: 0;
+      }
+      .main-feed {
+        border-radius: 0;
+        margin-top: 8px;
+      }
+      .nav-links li a {
+        padding: 12px 15px;
+        font-size: 16px;
+      }
+      .nav-logo {
+        padding-top: 10px;
+        margin-bottom: 10px;
+      }
+      .search-tabs a {
+        font-size: 15px;
+        padding: 12px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-container">
+
+    <!-- ===== LEFT SIDEBAR: NAVIGATION ===== -->
+    <nav class="sidebar-nav card">
+      <div class="nav-logo">
+        <span class="logo-icon">🤫</span> WhisperNet
+      </div>
+      <ul class="nav-links">
+        <li><a href="#">Feed</a></li>
+        <li><a href="#" class="active">Search</a></li> <!-- Search is active -->
+        <li><a href="#">Ranking</a></li>
+        <li><a href="#">Profile</a></li>
+        <li><a href="#">Log Out</a></li>
+      </ul>
+    </nav>
+
+    <!-- ===== MAIN FEED: CENTER ===== -->
+    <main class="main-feed card">
+      <div class="feed-header">Search</div>
+      
+      <!-- Search Bar -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search WhisperNet" id="search-input">
+      </div>
+      
+      <!-- Search Tabs -->
+      <div class="search-tabs">
+        <a href="#" class="active">All</a>
+        <a href="#">Whispers</a>
+        <a href="#">Users</a>
+      </div>
+      
+      <!-- Start of Search Results -->
+      <div class="search-results">
+        
+        <!-- Placeholder User Result -->
+        <article class="user-result-card">
+            <div class="post-avatar">🤔</div>
+            <div class="user-info">
+                <span class="post-user">DeepThinker</span>
+                <div class="user-bio">Just pondering the mysteries of the universe.</div>
+            </div>
+        </article>
+        
+        <!-- Placeholder Post Result -->
+        <article class="whisper-post">
+            <div class="post-header">
+                <div class="post-avatar">☕</div>
+                <div>
+                    <span class="post-user">CaffeineFiend</span>
+                    <span class="post-time">· 2h</span>
+                </div>
+            </div>
+            <div class="post-content">
+                Is it just me or does this site feel... <span class="highlight">cozy</span>? Like a library, but for secrets. Anyway, back to my coffee.
+            </div>
+        </article>
+        
+        <!-- Placeholder Post Result -->
+        <article class="whisper-post">
+            <div class="post-header">
+                <div class="post-avatar">🤫</div>
+                <div>
+                    <span class="post-user">Anonymous</span>
+                    <span class="post-time">· 5m</span>
+                </div>
+            </div>
+            <div class="post-content">
+                Just finished building this login page and home page. The purple theme is actually pretty <span class="highlight">cozy</span> and calming.
+            </div>
+        </article>
+
+      </div>
+    </main>
+
+    <!-- ===== RIGHT SIDEBAR: ASIDE ===== -->
+    <aside class="sidebar-aside">
+      <div class="card aside-box">
+        <h3>About WhisperNet</h3>
+        <p>
+          Welcome to WhisperNet, a place for your fleeting thoughts and quiet confessions. Share what's on your mind without the noise.
+        </p>
+        <p>
+          Your space. Your thoughts. Your whispers.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+
+</body>
+</html>
