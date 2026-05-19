@@ -9,3 +9,7 @@ A centralized university accreditation portal designed to streamline document ma
 
 ## Tech Stack
 - HTML
+
+## Statement of Originality and Confidentiality
+
+This project is an original academic work developed collaboratively by the project team. Any confidential, sensitive, or institution-specific information has been removed, anonymized, or modified before public presentation. The materials included in this portfolio are shared strictly for educational and professional demonstration purposes.
